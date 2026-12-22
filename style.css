@@ -1,0 +1,43 @@
+body {
+  background: #120e2b;
+  color: #f2f0ff;
+  font-family: monospace;
+  font-size: 20px;
+  text-align: center;
+}
+
+h1 {
+  color: #8fe83a;
+}
+
+#bit {
+  width: 100px;
+  image-rendering: pixelated;
+  cursor: pointer;
+  animation: caminar 3s ease-in-out infinite alternate;
+}
+
+@keyframes caminar {
+  from {
+    transform: translateX(-50px);
+  }
+  to {
+    transform: translateX(50px);
+  }
+}
+
+#ficha {
+  width: 300px;
+  margin: 20px auto;
+  padding: 10px;
+  border: 4px solid #8a3cff;
+  text-align: left;
+}
+
+.nivel {
+  color: #3FFD23F;
+}
+
+.oculta {
+  display: none;
+}
