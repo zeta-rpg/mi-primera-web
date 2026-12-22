@@ -1,43 +1,355 @@
+:root {
+  --fondo: #120e2b;
+  --texto: #f2f0ff;
+  --verde: #8fe83a;
+  --violeta: #8a3cff;
+  --amarillo: #ffd23f;
+  --cielo-alto: #0b0820;
+  --cielo-bajo: #2a1b5e;
+  --piso-borde: #1c1540;
+  --alto-piso: 56px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: #120e2b;
-  color: #f2f0ff;
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
   font-family: monospace;
   font-size: 20px;
   text-align: center;
 }
 
 h1 {
-  color: #8fe83a;
+  margin: 72px 0 16px;
+  color: var(--verde);
+}
+
+/* Controls hint */
+#controles {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 10;
+  padding: 8px 16px;
+  border: 3px solid var(--violeta);
+  background: rgba(18, 14, 43, 0.9);
+  font-size: 16px;
+  transform: translateX(-50%);
+  animation: aparecer 0.6s ease-out;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#controles.oculto {
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  pointer-events: none;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 28px;
+  margin: 0 2px;
+  padding: 2px 6px;
+  border: 2px solid var(--texto);
+  border-bottom-width: 4px;
+  color: var(--amarillo);
+  font-family: inherit;
+}
+
+/* Scene and parallax layers (pixel art scaled x4) */
+#escena {
+  position: relative;
+  height: 360px;
+  overflow: hidden;
+  border-block: 4px solid var(--violeta);
+  background: linear-gradient(var(--cielo-alto), var(--cielo-bajo));
+}
+
+.capa {
+  position: absolute;
+  left: 0;
+  width: calc(100% + var(--tile));
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+#capa-cielo {
+  --tile: 200px;
+  top: 0;
+  bottom: var(--alto-piso);
+  background-image: url("assets/cielo.png");
+  background-size: 200px 304px;
+  background-repeat: repeat;
+}
+
+#capa-lejos {
+  --tile: 240px;
+  bottom: var(--alto-piso);
+  height: 144px;
+  background-image: url("assets/montanas.png");
+  background-size: 240px 144px;
+}
+
+#capa-medio {
+  --tile: 160px;
+  bottom: var(--alto-piso);
+  height: 112px;
+  background-image: url("assets/ciudad.png");
+  background-size: 160px 112px;
+}
+
+#capa-piso {
+  --tile: 32px;
+  bottom: 0;
+  height: var(--alto-piso);
+  background-image: url("assets/piso.png");
+  background-size: 32px 56px;
 }
 
 #bit {
+  position: absolute;
+  bottom: calc(var(--alto-piso) - 6px);
+  left: 0;
+  z-index: 2;
   width: 100px;
+  will-change: transform;
+}
+
+/* The wrapper moves through the world; the sprite animates inside it */
+.bit-sprite {
+  display: block;
+  width: 100%;
   image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: respirar 1s steps(2) infinite;
+}
+
+#bit.caminando .bit-sprite {
+  animation: andar 0.32s steps(2) infinite;
+}
+
+@keyframes andar {
+  0% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0);
+  }
+  100% {
+    transform: translateY(0) rotate(4deg);
+  }
+}
+
+/* Coin */
+#moneda {
+  position: absolute;
+  bottom: calc(var(--alto-piso) + 16px);
+  left: 0;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  will-change: transform;
+}
+
+#moneda.cerca {
   cursor: pointer;
-  animation: caminar 3s ease-in-out infinite alternate;
 }
 
-@keyframes caminar {
-  from {
-    transform: translateX(-50px);
-  }
+#moneda:focus-visible {
+  outline: 3px dashed var(--amarillo);
+  outline-offset: 4px;
+}
+
+.moneda-sprite {
+  display: block;
+  width: 48px;
+  height: 48px;
+  background: url("assets/moneda.png") 0 0 / 192px 48px;
+  image-rendering: pixelated;
+  animation: girar 0.8s steps(4) infinite, flotar 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes girar {
   to {
-    transform: translateX(50px);
+    background-position: -192px 0;
   }
 }
 
+@keyframes flotar {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+.aviso-enter {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  padding: 2px 6px;
+  border: 2px solid var(--texto);
+  border-bottom-width: 4px;
+  background: var(--fondo);
+  color: var(--amarillo);
+  font: 14px monospace;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.2s steps(2);
+  pointer-events: none;
+}
+
+#moneda.cerca .aviso-enter {
+  opacity: 1;
+  animation: rebotar 0.6s steps(2) infinite alternate;
+}
+
+@keyframes rebotar {
+  to {
+    transform: translate(-50%, -4px);
+  }
+}
+
+/* Character sheet (RPG dialog) */
 #ficha {
-  width: 300px;
-  margin: 20px auto;
-  padding: 10px;
-  border: 4px solid #8a3cff;
+  width: min(360px, 90vw);
+  padding: 16px 20px;
+  border: 4px solid var(--violeta);
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: monospace;
+  font-size: 18px;
   text-align: left;
+  box-shadow: 0 0 0 4px var(--fondo), 0 0 0 8px var(--amarillo), 12px 12px 0 8px rgba(0, 0, 0, 0.5);
+}
+
+#ficha[open] {
+  animation: abrir-ficha 0.3s steps(4);
+}
+
+@keyframes abrir-ficha {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+#ficha::backdrop {
+  background: rgba(11, 8, 32, 0.7);
+}
+
+#ficha h2,
+#ficha p {
+  margin: 4px 0;
+}
+
+#ficha h2 {
+  color: var(--verde);
+}
+
+.ficha-cabecera {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.retrato {
+  width: 64px;
+  padding: 4px;
+  border: 3px solid var(--violeta);
+  image-rendering: pixelated;
+  animation: respirar 1s steps(2) infinite;
+}
+
+@keyframes respirar {
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 .nivel {
-  color: #FFD23F;
+  color: var(--amarillo);
+  animation: parpadear 1.2s steps(2) infinite;
 }
 
-.oculta {
-  display: none;
+@keyframes parpadear {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.stats {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 90px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+  font-size: 16px;
+}
+
+.barra {
+  height: 16px;
+  padding: 2px;
+  border: 2px solid var(--texto);
+  background: var(--piso-borde);
+}
+
+.barra-relleno {
+  height: 100%;
+  width: calc(var(--progreso) * 100%);
+  background: repeating-linear-gradient(to right, var(--verde) 0 10px, var(--piso-borde) 10px 12px);
+  animation: llenar 0.8s steps(8) backwards;
+  animation-delay: calc(var(--orden) * 0.15s + 0.3s);
+}
+
+@keyframes llenar {
+  from {
+    width: 0;
+  }
+}
+
+.boton-cerrar {
+  padding: 6px 12px;
+  border: 2px solid var(--texto);
+  border-bottom-width: 4px;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton-cerrar::before {
+  content: "▶ ";
+  color: var(--amarillo);
+  animation: parpadear 0.8s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

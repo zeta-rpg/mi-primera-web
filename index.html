@@ -2,29 +2,47 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ficha de Zeta</title>
     <link rel="stylesheet" href="./style.css">
   </head>
   <body>
+    <div id="controles" role="status" aria-live="polite">
+      <kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd> junto a la moneda para ver la ficha
+    </div>
+
     <h1>Zeta Code Quest</h1>
-    <p>Haz click en BIT</p>
 
-    <img id="bit" src="bit.png" alt="BIT">
+    <main id="escena">
+      <div class="capa" id="capa-cielo" data-factor="0.05"></div>
+      <div class="capa" id="capa-lejos" data-factor="0.2"></div>
+      <div class="capa" id="capa-medio" data-factor="0.5"></div>
+      <div class="capa" id="capa-piso" data-factor="1"></div>
+      <button id="moneda" type="button" aria-label="Moneda: abrir la ficha de Zeta">
+        <span class="aviso-enter" aria-hidden="true">Enter</span>
+        <span class="moneda-sprite" aria-hidden="true"></span>
+      </button>
+      <div id="bit">
+        <img class="bit-sprite" src="bit.png" alt="Bit, el robot">
+      </div>
+    </main>
 
+    <dialog id="ficha" aria-labelledby="ficha-titulo">
+      <div class="ficha-cabecera">
+        <img class="retrato" src="bit.png" alt="">
+        <div>
+          <h2 id="ficha-titulo">Zeta</h2>
+          <p>Clase: Aprendiz de código</p>
+          <p class="nivel">Nivel 4</p>
+        </div>
+      </div>
 
-    <section id="ficha" class="oculta">
-      <h2> Zeta </h2>
-      <p>Clase: Aprendiz de código</p>
-      <p class="nivel"> Nivel 4 </p>
+      <ul class="stats" id="stats"></ul>
 
-      <ul>
-        <li>Terminal: 3</li>
-        <li>Neovim: 2</li>
-        <li>Git: 2</li>
-        <li>HTML: 1</li>
-      </ul>
-    </section>
-
+      <form method="dialog">
+        <button class="boton-cerrar">Cerrar (Esc)</button>
+      </form>
+    </dialog>
 
     <script src="script.js"></script>
   </body>
