@@ -1,3 +1,13 @@
+/* =====================================================================
+   style.css — El ASPECTO de la página: colores, tamaños, posiciones
+   y animaciones. CSS funciona con "selector { propiedad: valor; }":
+   el selector elige QUÉ elementos y las propiedades dicen CÓMO se ven.
+   ===================================================================== */
+
+/* ---------- Variables de diseño ----------
+   :root es la raíz del documento. Las propiedades que empiezan con "--"
+   son variables CSS: se definen una vez y se usan con var(--nombre).
+   Si mañana quieres cambiar el verde, lo cambias solo aquí. */
 :root {
   --fondo: #120e2b;
   --texto: #f2f0ff;
@@ -7,48 +17,57 @@
   --cielo-alto: #0b0820;
   --cielo-bajo: #2a1b5e;
   --piso-borde: #1c1540;
-  --alto-piso: 56px;
+  --alto-piso: 56px; /* La usan el piso, Bit y la moneda para alinearse. */
 }
 
+/* "*" selecciona TODOS los elementos. border-box hace que el ancho
+   incluya el borde y el relleno: así las medidas son más predecibles. */
 * {
   box-sizing: border-box;
 }
 
 body {
-  margin: 0;
+  margin: 0; /* Los navegadores ponen un margen por defecto; lo quitamos. */
   background: var(--fondo);
   color: var(--texto);
-  font-family: monospace;
+  font-family: monospace; /* Letra de ancho fijo, estilo terminal/retro. */
   font-size: 20px;
   text-align: center;
 }
 
 h1 {
-  margin: 72px 0 16px;
+  margin: 72px 0 16px; /* arriba | costados | abajo */
   color: var(--verde);
 }
 
-/* Controls hint */
+/* ---------- Cartel de controles ---------- */
 #controles {
+  /* fixed: queda pegado a la ventana aunque se haga scroll. */
   position: fixed;
   top: 12px;
   left: 50%;
-  z-index: 10;
+  z-index: 10; /* z-index alto = se dibuja por encima del resto. */
   padding: 8px 16px;
   border: 3px solid var(--violeta);
-  background: rgba(18, 14, 43, 0.9);
+  background: rgba(18, 14, 43, 0.9); /* El último número es la opacidad. */
   font-size: 16px;
+  /* Truco para centrar: left: 50% lleva el borde izquierdo al medio,
+     y translateX(-50%) lo corre hacia atrás la mitad de su propio ancho. */
   transform: translateX(-50%);
   animation: aparecer 0.6s ease-out;
+  /* transition anima suavemente los cambios de estas propiedades,
+     por ejemplo cuando script.js agrega la clase .oculto. */
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 #controles.oculto {
   opacity: 0;
-  transform: translate(-50%, -20px);
-  pointer-events: none;
+  transform: translate(-50%, -20px); /* Sube 20px mientras desaparece. */
+  pointer-events: none; /* Ya no se puede hacer clic sobre él. */
 }
 
+/* @keyframes define una animación. Con solo "from", el navegador anima
+   desde estos valores hasta los valores normales del elemento. */
 @keyframes aparecer {
   from {
     opacity: 0;
@@ -56,47 +75,57 @@ h1 {
   }
 }
 
+/* Teclas dibujadas como botones de teclado. */
 kbd {
   display: inline-block;
   min-width: 28px;
   margin: 0 2px;
   padding: 2px 6px;
   border: 2px solid var(--texto);
-  border-bottom-width: 4px;
+  border-bottom-width: 4px; /* Borde inferior más grueso = efecto 3D. */
   color: var(--amarillo);
-  font-family: inherit;
+  font-family: inherit; /* Usa la misma letra que su elemento padre. */
 }
 
-/* Scene and parallax layers (pixel art scaled x4) */
+/* ---------- Escena y capas parallax ----------
+   El pixel art original es diminuto y se muestra ampliado x4. */
 #escena {
+  /* relative: las capas "absolute" de adentro se posicionan respecto
+     de la escena, no de toda la página. */
   position: relative;
   height: 360px;
-  overflow: hidden;
-  border-block: 4px solid var(--violeta);
-  background: linear-gradient(var(--cielo-alto), var(--cielo-bajo));
+  overflow: hidden; /* Recorta todo lo que se salga de la escena. */
+  border-block: 4px solid var(--violeta); /* Borde arriba y abajo. */
+  background: linear-gradient(var(--cielo-alto), var(--cielo-bajo)); /* Degradado vertical. */
 }
 
 .capa {
   position: absolute;
   left: 0;
+  /* Cada capa es un poco más ancha que la escena (una imagen extra).
+     Así, al moverla hacia la izquierda, nunca aparece un hueco. */
   width: calc(100% + var(--tile));
-  background-repeat: repeat-x;
-  image-rendering: pixelated;
+  background-repeat: repeat-x; /* Repite la imagen a lo ancho. */
+  image-rendering: pixelated; /* Agranda sin suavizar: píxeles nítidos. */
+  /* Le avisa al navegador que esto se va a mover mucho, para que lo
+     prepare en la tarjeta gráfica. Úsalo solo en lo que de verdad se anima. */
   will-change: transform;
 }
 
+/* Cada capa define --tile (ancho de su imagen). script.js lo lee
+   para saber cada cuánto "dar la vuelta" al fondo. */
 #capa-cielo {
   --tile: 200px;
   top: 0;
   bottom: var(--alto-piso);
   background-image: url("assets/cielo.png");
-  background-size: 200px 304px;
-  background-repeat: repeat;
+  background-size: 200px 304px; /* 50x76 píxeles originales × 4. */
+  background-repeat: repeat; /* Las estrellas se repiten en las dos direcciones. */
 }
 
 #capa-lejos {
   --tile: 240px;
-  bottom: var(--alto-piso);
+  bottom: var(--alto-piso); /* Apoyada justo encima del piso. */
   height: 144px;
   background-image: url("assets/montanas.png");
   background-size: 240px 144px;
@@ -118,28 +147,33 @@ kbd {
   background-size: 32px 56px;
 }
 
+/* ---------- Bit ---------- */
 #bit {
   position: absolute;
+  /* -6px hunde un poquito a Bit en el pasto para que no parezca flotando. */
   bottom: calc(var(--alto-piso) - 6px);
-  left: 0;
-  z-index: 2;
+  left: 0; /* La posición horizontal la controla script.js con transform. */
+  z-index: 2; /* Por delante de la moneda. */
   width: 100px;
   will-change: transform;
 }
 
-/* The wrapper moves through the world; the sprite animates inside it */
+/* El contenedor #bit viaja por el mundo; la imagen anima adentro. */
 .bit-sprite {
-  display: block;
+  display: block; /* Evita un pequeño espacio que dejan las imágenes "inline". */
   width: 100%;
   image-rendering: pixelated;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 100%; /* Gira desde los pies, no desde el centro. */
+  /* steps(2) salta entre cuadros en vez de moverse suave: estilo retro. */
   animation: respirar 1s steps(2) infinite;
 }
 
+/* Cuando script.js agrega la clase .caminando, cambia la animación. */
 #bit.caminando .bit-sprite {
   animation: andar 0.32s steps(2) infinite;
 }
 
+/* Bamboleo de caminar: salta un poco y se inclina a cada lado. */
 @keyframes andar {
   0% {
     transform: translateY(0) rotate(-4deg);
@@ -152,14 +186,15 @@ kbd {
   }
 }
 
-/* Coin */
+/* ---------- Moneda ---------- */
 #moneda {
   position: absolute;
-  bottom: calc(var(--alto-piso) + 16px);
+  bottom: calc(var(--alto-piso) + 16px); /* Flota un poco sobre el piso. */
   left: 0;
   z-index: 1;
   width: 48px;
   height: 48px;
+  /* Quitamos el estilo de botón por defecto: solo se ve el sprite. */
   padding: 0;
   border: 0;
   background: none;
@@ -167,24 +202,33 @@ kbd {
   will-change: transform;
 }
 
+/* Cuando Bit está cerca, el cursor se vuelve una mano: invita a hacer clic. */
 #moneda.cerca {
   cursor: pointer;
 }
 
+/* :focus-visible muestra el contorno solo al navegar con teclado (Tab),
+   no al hacer clic con el mouse. Importante para la accesibilidad. */
 #moneda:focus-visible {
   outline: 3px dashed var(--amarillo);
   outline-offset: 4px;
 }
 
+/* "Sprite sheet": una sola imagen con los 4 cuadros del giro uno al lado
+   del otro. Movemos el fondo para mostrar un cuadro a la vez, como un
+   flipbook. Sintaxis: url posición / tamaño. */
 .moneda-sprite {
   display: block;
   width: 48px;
   height: 48px;
   background: url("assets/moneda.png") 0 0 / 192px 48px;
   image-rendering: pixelated;
+  /* Dos animaciones a la vez, separadas por coma: girar y flotar.
+     alternate = va y vuelve. */
   animation: girar 0.8s steps(4) infinite, flotar 1.2s ease-in-out infinite alternate;
 }
 
+/* steps(4) + mover 192px = salta 48px por paso: un cuadro por vez. */
 @keyframes girar {
   to {
     background-position: -192px 0;
@@ -197,6 +241,7 @@ kbd {
   }
 }
 
+/* Cartelito "Enter" sobre la moneda: invisible hasta estar cerca. */
 .aviso-enter {
   position: absolute;
   bottom: 64px;
@@ -206,7 +251,7 @@ kbd {
   border-bottom-width: 4px;
   background: var(--fondo);
   color: var(--amarillo);
-  font: 14px monospace;
+  font: 14px monospace; /* "font" abreviado: tamaño y familia juntos. */
   opacity: 0;
   transform: translateX(-50%);
   transition: opacity 0.2s steps(2);
@@ -224,8 +269,10 @@ kbd {
   }
 }
 
-/* Character sheet (RPG dialog) */
+/* ---------- Ficha de personaje (ventana RPG) ---------- */
 #ficha {
+  /* min() elige el menor: 360px en pantallas grandes, 90% del ancho
+     de la ventana (vw) en celulares. Diseño adaptable en una línea. */
   width: min(360px, 90vw);
   padding: 16px 20px;
   border: 4px solid var(--violeta);
@@ -234,9 +281,12 @@ kbd {
   font-family: monospace;
   font-size: 18px;
   text-align: left;
+  /* Varias sombras sin desenfoque = bordes extra (marco doble estilo RPG)
+     y una sombra sólida desplazada abajo a la derecha. */
   box-shadow: 0 0 0 4px var(--fondo), 0 0 0 8px var(--amarillo), 12px 12px 0 8px rgba(0, 0, 0, 0.5);
 }
 
+/* [open] = selector de atributo: aplica solo cuando el diálogo está abierto. */
 #ficha[open] {
   animation: abrir-ficha 0.3s steps(4);
 }
@@ -248,6 +298,7 @@ kbd {
   }
 }
 
+/* ::backdrop es la capa que oscurece el resto de la página detrás del diálogo. */
 #ficha::backdrop {
   background: rgba(11, 8, 32, 0.7);
 }
@@ -261,10 +312,11 @@ kbd {
   color: var(--verde);
 }
 
+/* Flexbox pone el retrato y los datos uno al lado del otro. */
 .ficha-cabecera {
   display: flex;
-  gap: 16px;
-  align-items: center;
+  gap: 16px; /* Espacio entre los hijos. */
+  align-items: center; /* Centrados verticalmente. */
 }
 
 .retrato {
@@ -275,6 +327,7 @@ kbd {
   animation: respirar 1s steps(2) infinite;
 }
 
+/* Sube 3px a mitad de la animación: parece que respira. */
 @keyframes respirar {
   50% {
     transform: translateY(-3px);
@@ -292,14 +345,16 @@ kbd {
   }
 }
 
+/* ---------- Barras de habilidades ---------- */
 .stats {
   display: grid;
   gap: 10px;
   margin: 16px 0;
   padding: 0;
-  list-style: none;
+  list-style: none; /* Quita los puntitos de la lista. */
 }
 
+/* Grid de 3 columnas: nombre (90px) | barra (el resto, 1fr) | número (40px). */
 .stat {
   display: grid;
   grid-template-columns: 90px 1fr 40px;
@@ -315,11 +370,15 @@ kbd {
   background: var(--piso-borde);
 }
 
+/* --progreso (de 0 a 1) y --orden los pone script.js en cada barra. */
 .barra-relleno {
   height: 100%;
-  width: calc(var(--progreso) * 100%);
+  width: calc(var(--progreso) * 100%); /* Ej: 0.6 → 60% de ancho. */
+  /* Rayas repetidas: 10px verde, 2px oscuro. Parecen "bloques" de energía. */
   background: repeating-linear-gradient(to right, var(--verde) 0 10px, var(--piso-borde) 10px 12px);
+  /* backwards: durante la espera (delay) ya muestra el estado inicial (vacía). */
   animation: llenar 0.8s steps(8) backwards;
+  /* Cada barra espera un poco más que la anterior: efecto cascada. */
   animation-delay: calc(var(--orden) * 0.15s + 0.3s);
 }
 
@@ -335,16 +394,21 @@ kbd {
   border-bottom-width: 4px;
   background: none;
   color: var(--texto);
-  font: inherit;
+  font: inherit; /* Los botones no heredan la letra por defecto; se lo pedimos. */
   cursor: pointer;
 }
 
+/* ::before agrega contenido decorativo antes del texto, sin tocar el HTML. */
 .boton-cerrar::before {
   content: "▶ ";
   color: var(--amarillo);
   animation: parpadear 0.8s steps(2) infinite;
 }
 
+/* ---------- Accesibilidad: movimiento reducido ----------
+   Si la persona configuró su sistema para "reducir movimiento",
+   apagamos todas las animaciones y transiciones decorativas.
+   !important gana sobre cualquier otra regla. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

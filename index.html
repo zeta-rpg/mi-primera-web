@@ -1,34 +1,83 @@
 <!DOCTYPE html>
+<!--
+  index.html — La ESTRUCTURA de la página.
+  HTML dice QUÉ hay en la página (títulos, imágenes, botones).
+  El aspecto lo define style.css y el comportamiento, script.js.
+-->
+<!-- lang="es": avisa a los lectores de pantalla y al traductor que el texto está en español. -->
 <html lang="es">
   <head>
+    <!-- UTF-8 permite mostrar tildes, eñes y símbolos como ← y →. -->
     <meta charset="UTF-8">
+    <!-- Hace que en el celular la página use el ancho real de la pantalla. -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Texto que muestran los buscadores debajo del título. -->
+    <meta name="description" content="Zeta Code Quest: una mini escena pixel art donde Bit recorre el mundo y muestra la ficha RPG de Zeta.">
+    <!-- Título de la pestaña del navegador. -->
     <title>Ficha de Zeta</title>
     <link rel="stylesheet" href="./style.css">
+    <!--
+      defer: el navegador descarga el script en paralelo, pero lo ejecuta
+      recién cuando terminó de leer todo el HTML. Así el script puede buscar
+      elementos (#bit, #moneda...) sin que todavía no existan.
+    -->
+    <script src="./script.js" defer></script>
   </head>
   <body>
+    <!--
+      Cartel de ayuda con los controles.
+      role="status" + aria-live="polite": si el contenido cambia, el lector
+      de pantalla lo anuncia sin interrumpir lo que está leyendo.
+      <kbd> es la etiqueta correcta para representar teclas.
+    -->
     <div id="controles" role="status" aria-live="polite">
       <kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd> junto a la moneda para ver la ficha
     </div>
 
     <h1>Zeta Code Quest</h1>
 
+    <!-- <main> marca el contenido principal: aquí vive la escena del juego. -->
     <main id="escena">
+      <!--
+        Capas del fondo, de la más lejana a la más cercana.
+        data-factor es un dato propio que lee script.js: indica qué tan rápido
+        se mueve cada capa (0.05 = casi quieta, 1 = igual que el piso).
+        Esa diferencia de velocidades crea el efecto de profundidad (parallax).
+      -->
       <div class="capa" id="capa-cielo" data-factor="0.05"></div>
       <div class="capa" id="capa-lejos" data-factor="0.2"></div>
       <div class="capa" id="capa-medio" data-factor="0.5"></div>
       <div class="capa" id="capa-piso" data-factor="1"></div>
+
+      <!--
+        La moneda es un <button> (y no un <div>) porque así ya se puede
+        enfocar con Tab y activar con teclado, sin código extra.
+        aria-label le da un nombre claro para lectores de pantalla, y
+        aria-hidden="true" oculta las partes que son solo decoración.
+      -->
       <button id="moneda" type="button" aria-label="Moneda: abrir la ficha de Zeta">
         <span class="aviso-enter" aria-hidden="true">Enter</span>
         <span class="moneda-sprite" aria-hidden="true"></span>
       </button>
+
+      <!--
+        Bit está dentro de un contenedor: el contenedor (#bit) se mueve por el
+        mundo y la imagen de adentro hace la animación de caminar.
+        Separarlos evita que las dos transformaciones se pisen.
+      -->
       <div id="bit">
         <img class="bit-sprite" src="bit.png" alt="Bit, el robot">
       </div>
     </main>
 
+    <!--
+      <dialog> es una ventana emergente nativa del navegador: con showModal()
+      (en script.js) se abre encima de todo y la tecla Esc la cierra sola.
+      aria-labelledby la conecta con su título para los lectores de pantalla.
+    -->
     <dialog id="ficha" aria-labelledby="ficha-titulo">
       <div class="ficha-cabecera">
+        <!-- alt="" significa "imagen decorativa": el lector de pantalla la salta. -->
         <img class="retrato" src="bit.png" alt="">
         <div>
           <h2 id="ficha-titulo">Zeta</h2>
@@ -37,13 +86,13 @@
         </div>
       </div>
 
+      <!-- Lista vacía: script.js la llena con las barras de habilidades. -->
       <ul class="stats" id="stats"></ul>
 
+      <!-- Un formulario con method="dialog" cierra el <dialog> al enviarse. -->
       <form method="dialog">
         <button class="boton-cerrar">Cerrar (Esc)</button>
       </form>
     </dialog>
-
-    <script src="script.js"></script>
   </body>
 </html>
